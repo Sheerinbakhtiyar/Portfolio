@@ -179,6 +179,7 @@ textarea.draft{flex:1;width:100%;resize:none;border:1px solid var(--s-line);bord
 @media (prefers-reduced-motion:reduce){.switch::after{transition:none}}
 footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:.9rem}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.me{width:160px;height:160px;border-radius:50%;object-fit:cover;border:4px solid var(--accent)}
 </style>
 </head>
 <body>
@@ -198,9 +199,12 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);f
 <!-- HOME -->
 <section class="view on" id="v-home" aria-label="Home">
   <div class="hero">
+    <img class="me" src="photo.jpg" alt="Sheerin Bakhtiyar" onerror="this.remove()">
     <span class="chip">Product management portfolio</span>
-    <h1>Product thinking, shown with working models.</h1>
-    <p class="lead">Growth product manager. Case studies, something I built with AI, and what I did at ExamDay, all in one place. Open any project and try it.</p>
+    <h1>Hi, I’m Sheerin.</h1>
+    <p class="lead">I’m a Growth Product Manager with a background in product operations, user research and analytics. I like finding out why people do what they do, then turning that into features and experiments.</p>
+    <p class="lead">I’m user and design oriented, AI-backed in how I work, and I love art and design. Two cats also live on my computer. <a href="#vibe-coding">See the demo in Vibe coding</a>.</p>
+    <p class="lead">Below are my resume, case studies, something I built with AI and my work at ExamDay.</p>
   </div>
   <div class="filters" role="group" aria-label="Filter projects">
     <button class="btn" aria-pressed="true" data-f="all">All</button>
@@ -441,6 +445,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);f
     <div class="panel"><div class="big">4</div><p class="small">cats: Pepper, Berry, Tabby, Grey</p></div>
     <div class="panel"><div class="big">PyQt6</div><p class="small">transparent, always-on-top window</p></div>
   </div>
+  <img src="cat_pet.gif" alt="Two cats walking and resting on the Dock" style="display:block;width:100%;margin-top:16px;border-radius:14px">
   <iframe class="embed tall" title="Desktop cat pet project page" src="vibe-coding-cat-pet.html" loading="lazy" style="margin-top:16px"></iframe>
   <p class="small" style="margin-top:10px"><a href="vibe-coding-cat-pet.html">Open the project page on its own</a></p>
 </section>
