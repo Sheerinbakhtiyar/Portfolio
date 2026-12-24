@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sheerin Bakhtiyar portfolio</title>
+<meta name="claude:search" content="An interactive growth and product management portfolio with a home page of project cards and a detail view for each. The main case study analyses Indian checkout SaaS (GoKwik and Shopflo) with a market-size calculator, competitor toggle, pricing comparison and a live RICE prioritisation tool. Phone designs for the checkout and ExamDay features sit up front. Other sections embed a Zomato and Zepto case study with prototypes, a desktop cat pet built with AI, a summary of ExamDay work and a resume.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one narrow-column site. Home = intro + project cards. Each project opens as its own hash-routed view with sticky top nav. */
+:root{
+  --bg:#f4f6fa; --surface:#ffffff; --ink:#14192b; --muted:#566079; --line:#dde2ee;
+  --accent:#e4502b; --accent-ink:#ffffff; --accent-soft:#fde8e1; --good:#1f8a5b; --good-soft:#dff3ea;
+  --display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
+  --body:"DM Sans","Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1322; --surface:#181d31; --ink:#eef1fa; --muted:#a3adc7; --line:#2a3150;
+    --accent:#ff7a55; --accent-ink:#1a0d08; --accent-soft:#3a2119; --good:#4cc790; --good-soft:#15332a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1322; --surface:#181d31; --ink:#eef1fa; --muted:#a3adc7; --line:#2a3150;
+  --accent:#ff7a55; --accent-ink:#1a0d08; --accent-soft:#3a2119; --good:#4cc790; --good-soft:#15332a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--body)}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.2rem,6vw,3.6rem);font-weight:700;letter-spacing:-.02em}
+h2{font-size:1.7rem;font-weight:700}
+h3{font-size:1.15rem;font-weight:500}
+p{margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.small{font-size:.88rem;color:var(--muted)}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* nav */
+nav.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.brand{font:700 1.05rem var(--display);margin-right:auto;color:var(--ink);text-decoration:none}
+nav.top a.nl{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:999px;font-size:.92rem;font-weight:500}
+nav.top a.nl:hover{color:var(--ink)}
+nav.top a.nl[aria-current="page"]{background:var(--ink);color:var(--bg)}
+
+/* home */
+.hero{padding:56px 0 28px;display:flex;flex-direction:column;gap:18px}
+.hero p.lead{font-size:1.15rem;color:var(--muted);max-width:60ch}
+.chip{display:inline-block;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.chip.ok{background:var(--good-soft);color:var(--good)}
+.chip.todo{background:transparent;border:1px dashed var(--muted);color:var(--muted)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
+.btn{font:500 .95rem var(--body);padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn[aria-pressed="true"],.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;padding-bottom:48px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:12px;text-decoration:none;color:inherit;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card .tag{align-self:flex-start}
+.card .go{margin-top:auto;font-weight:700;color:var(--accent)}
+.card.hidden{display:none}
+
+/* detail */
+.view{display:none;padding:36px 0 64px}
+.view.on{display:block}
+.back{display:inline-block;margin-bottom:18px;font-size:.92rem;text-decoration:none}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 18px}
+.tab,.etab{font:500 .95rem var(--body);padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);cursor:pointer}
+.tab[aria-selected="true"],.etab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabpanel{display:none}
+.tabpanel.on{display:flex;flex-direction:column;gap:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.quote{border-left:4px solid var(--accent);padding:4px 0 4px 16px;color:var(--muted)}
+
+/* sliders + bars */
+.ctl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+.ctl label{font-weight:500}
+.ctl output{font-weight:700;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar .lab{display:flex;justify-content:space-between;gap:12px;font-size:.92rem;margin-bottom:4px}
+.bar .track{height:14px;background:var(--line);border-radius:999px;overflow:hidden}
+.bar .fill{height:100%;background:var(--accent);border-radius:999px;transition:width .25s}
+.bar.b2 .fill{background:var(--ink)}
+.bar.b3 .fill{background:var(--good)}
+.big{font:700 2rem var(--display);font-variant-numeric:tabular-nums}
+
+/* accordion */
+details{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0}
+summary{cursor:pointer;padding:14px 18px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--accent);font-size:1.3rem;line-height:1}
+details[open] summary::after{content:"\2212"}
+details .inner{padding:0 18px 16px;color:var(--muted)}
+.stat{font:700 1.4rem var(--display);color:var(--accent)}
+
+/* table */
+.tscroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+td.num{text-align:right}
+tr.first td{background:var(--good-soft)}
+
+.todo-box{border:2px dashed var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:10px;color:var(--muted)}
+.todo-box h3{color:var(--ink)}
+.embed{width:100%;height:78vh;min-height:620px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.embed.tall{height:1100px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}
+.etp{display:none}.etp.on{display:block}
+ul.cols{columns:2 240px;column-gap:28px}
+.job{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.job header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.job header span{color:var(--muted);font-weight:700;font-size:.9rem}
+.job ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+
+/* phone mockups */
+.gwrap{position:relative}
+.gallery{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 4px 18px;scrollbar-width:thin}
+.gallery:focus-visible{outline:3px solid var(--accent)}
+.fig{flex:0 0 auto;scroll-snap-align:start;min-width:0;margin:0;display:flex;flex-direction:column;gap:10px;align-items:center}
+.fig figcaption{font-weight:700;font-size:.95rem;text-align:center;max-width:260px}
+.fig figcaption small{display:block;font-weight:400;color:var(--muted)}
+.gnav{display:flex;gap:8px;margin:0 0 6px;justify-content:flex-end}
+.phone{width:262px;height:540px;border-radius:36px;border:8px solid #1b1f2e;background:#1b1f2e;box-shadow:0 14px 34px rgba(10,14,30,.28);overflow:hidden;position:relative}
+.scr{--s-bg:#fff;--s-ink:#161a2b;--s-mut:#667089;--s-line:#e3e7f1;--s-card:#f4f6fb;--s-acc:#4f46e5;--s-acc-ink:#fff;--s-good:#16a06a;--s-warn:#e8a317;
+  width:100%;height:100%;background:var(--s-bg);color:var(--s-ink);font:500 12px/1.35 var(--body);display:flex;flex-direction:column;border-radius:26px;overflow:hidden;position:relative}
+.scr.dark{--s-bg:#12141f;--s-ink:#f1f3fb;--s-mut:#9aa2bd;--s-line:#2a2f45;--s-card:#1c2033;--s-acc:#8b86ff;--s-acc-ink:#12141f}
+.scr .sb{height:22px;display:flex;justify-content:space-between;align-items:center;padding:6px 16px 0;font-size:10px;color:var(--s-mut)}
+.scr .hd{padding:8px 14px 8px;font:700 15px var(--display);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.scr .bd{padding:0 14px;display:flex;flex-direction:column;gap:9px;flex:1;min-height:0}
+.scr .ft{padding:10px 14px 14px}
+.scr .card{background:var(--s-card);border-radius:12px;padding:10px 12px}
+.scr .row2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.scr .muted{color:var(--s-mut)}
+.scr .b{font-weight:700}
+:where(.scr) button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+.sbtn{width:100%;padding:12px;border-radius:12px;background:var(--s-acc)!important;color:var(--s-acc-ink)!important;font-weight:700!important;font-size:13px!important}
+.sbtn.ghost{background:transparent!important;color:var(--s-ink)!important;border:1px solid var(--s-line)!important}
+.pill{display:inline-block;padding:5px 10px;border-radius:999px;border:1px solid var(--s-line);font-size:11px;background:var(--s-bg);color:var(--s-ink)}
+.pill.on{background:var(--s-acc);color:var(--s-acc-ink);border-color:var(--s-acc);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.opt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--s-line);border-radius:12px;padding:9px 11px;width:100%;text-align:left}
+.opt.on{border-color:var(--s-acc);background:color-mix(in srgb,var(--s-acc) 10%,transparent)}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--s-line);flex:none}
+.opt.on .dot{border-color:var(--s-acc);background:radial-gradient(var(--s-acc) 45%,transparent 50%)}
+.thumb{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#f6a07a,#e4502b);flex:none}
+.nudge{background:color-mix(in srgb,var(--s-good) 14%,transparent);border:1px solid var(--s-good);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:7px}
+.nudge[hidden]{display:none}
+.nudge button{align-self:flex-start;background:var(--s-good)!important;color:#fff!important;font-weight:700;padding:6px 12px;border-radius:999px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--s-bg);border-top:1px solid var(--s-line);border-radius:20px 20px 0 0;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+.grab{width:36px;height:4px;border-radius:4px;background:var(--s-line);margin:0 auto 4px}
+.pal{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.pal i{aspect-ratio:1;border-radius:4px;background:var(--s-line);display:block}
+.pal i.a{background:var(--s-good)}.pal i.f{background:var(--s-warn)}
+.lg{display:flex;gap:10px;flex-wrap:wrap;font-size:10px;color:var(--s-mut)}
+.lg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;background:var(--c)}
+.video{flex:1;background:radial-gradient(circle at 30% 30%,#6d5bd0,#1d1a3a 70%);position:relative;display:flex;align-items:flex-end;padding:12px}
+.vbar{height:4px;border-radius:4px;background:#ffffff40;width:100%;overflow:hidden}.vbar i{display:block;height:100%;width:38%;background:#fff}
+.switch{width:38px;height:22px;border-radius:99px;background:var(--s-line);position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.switch.on{background:var(--s-acc)}.switch.on::after{left:19px}
+textarea.draft{flex:1;width:100%;resize:none;border:1px solid var(--s-line);border-radius:12px;padding:10px;background:var(--s-bg);color:var(--s-ink);font:500 12px/1.5 var(--body)}
+.save{font-size:10.5px;color:var(--s-good);font-weight:700}
+.code{border:1.5px dashed var(--s-acc);border-radius:12px;padding:12px;text-align:center;font:700 18px var(--display);letter-spacing:.08em}
+.note{max-width:70ch}
+@media (prefers-reduced-motion:reduce){.switch::after{transition:none}}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:.9rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<nav class="top"><div class="wrap">
+  <a class="brand" href="#home">Sheerin Bakhtiyar</a>
+  <a class="nl" href="#home" data-nav="home">Work</a>
+  <a class="nl" href="#checkout" data-nav="checkout">Checkout</a>
+  <a class="nl" href="#zepto-zomato" data-nav="zepto-zomato">Zepto &amp; Zomato</a>
+  <a class="nl" href="#vibe-coding" data-nav="vibe-coding">Vibe coding</a>
+  <a class="nl" href="#examday" data-nav="examday">ExamDay</a>
+  <a class="nl" href="#resume" data-nav="resume">Resume</a>
+</div></nav>
+
+<main class="wrap">
+
+<!-- HOME -->
+<section class="view on" id="v-home" aria-label="Home">
+  <div class="hero">
+    <span class="chip">Product management portfolio</span>
+    <h1>Product thinking, shown with working models.</h1>
+    <p class="lead">Growth product manager. Case studies, something I built with AI, and what I did at ExamDay, all in one place. Open any project and try it.</p>
+  </div>
+  <div class="filters" role="group" aria-label="Filter projects">
+    <button class="btn" aria-pressed="true" data-f="all">All</button>
+    <button class="btn" aria-pressed="false" data-f="case">Case studies</button>
+    <button class="btn" aria-pressed="false" data-f="build">Built</button>
+    <button class="btn" aria-pressed="false" data-f="work">Work</button>
+  </div>
+  <div class="cards">
+    <a class="card" href="#checkout" data-k="case">
+      <span class="chip tag">Case study</span>
+      <h3>Checkout Solutions: market analysis and strategic roadmap</h3>
+      <p class="small">GoKwik vs Shopflo. Market sizing, business model, pricing and a RICE-ranked roadmap. Interactive.</p>
+      <span class="go">Open case study →</span>
+    </a>
+    <a class="card" href="#zepto-zomato" data-k="case">
+      <span class="chip tag">Case study</span>
+      <h3>Zepto and Zomato</h3>
+      <p class="small">Two product case studies, each with an interactive prototype on real app screens.</p>
+      <span class="go">Open →</span>
+    </a>
+    <a class="card" href="#vibe-coding" data-k="build">
+      <span class="chip tag">Built</span>
+      <h3>Desktop cat pet</h3>
+      <p class="small">A pet that lives on my Dock, built by describing it to AI. Try the demo.</p>
+      <span class="go">Open →</span>
+    </a>
+    <a class="card" href="#examday" data-k="work">
+      <span class="chip tag">Work</span>
+      <h3>ExamDay</h3>
+      <p class="small">Features shipped, analytics tools, notification audit, A/B tests and user calling.</p>
+      <span class="go">Open →</span>
+    </a>
+  </div>
+</section>
+
+<!-- CHECKOUT CASE STUDY -->
+<section class="view" id="v-checkout" aria-label="Checkout case study">
+  <a class="back" href="#home">← All work</a>
+  <span class="chip">Case study</span>
+  <h1 style="font-size:clamp(1.9rem,5vw,2.8rem);margin-top:10px">Checkout Solutions: market analysis and strategic roadmap</h1>
+  <p class="small" style="margin-top:12px;max-width:70ch">A product manager interview framework: assess the Indian e-commerce SaaS market from a strategic view, then turn it into a practical roadmap. Opted case: GoKwik.</p>
+
+  <div class="tabs" role="tablist" aria-label="Case study sections">
+    <button class="tab" role="tab" aria-selected="true" data-tab="t-design">Designs</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="t-market">1 · Market</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="t-compete">2 · Competition</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="t-pain">3 · Pain points</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="t-model">4 · Business model</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="t-road">5 · Roadmap</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="t-metrics">6 · Metrics</button>
+  </div>
+
+  <!-- Designs -->
+  <div class="tabpanel on" id="t-design" role="tabpanel">
+    <div class="panel stack">
+      <h2>The three roadmap features, designed</h2>
+      <p class="small note">Tap the screens. Sample cart and prices are illustrative.</p>
+      <div class="gwrap">
+        <div class="gnav"><button class="btn gprev" type="button" aria-label="Scroll designs left">←</button><button class="btn gnext" type="button" aria-label="Scroll designs right">→</button></div>
+        <div class="gallery" tabindex="0" aria-label="Checkout designs, scroll sideways">
+
+          <figure class="fig"><div class="phone"><div class="scr" id="ck1">
+            <div class="sb"><span>9:41</span><span>5G</span></div>
+            <div class="hd"><span>Checkout</span><span class="pill on">Secure</span></div>
+            <div class="bd">
+              <div class="card row2"><div class="row2" style="gap:10px"><div class="thumb"></div><div><div class="b">Linen shirt</div><div class="muted">Size M · Qty 1</div></div></div><span class="b">₹1,299</span></div>
+              <button class="opt" data-pay="upi" type="button"><span class="dot"></span><span class="b">UPI</span><span class="muted" style="margin-left:auto">Instant</span></button>
+              <button class="opt" data-pay="card" type="button"><span class="dot"></span><span class="b">Card</span></button>
+              <button class="opt on" data-pay="cod" type="button"><span class="dot"></span><span class="b">Cash on delivery</span></button>
+              <div class="nudge" id="ck1n"><span class="b">Save ₹40 instantly</span><span class="muted">Pay now with UPI instead of cash on delivery.</span><button type="button" id="ck1s">Switch to UPI</button></div>
+            </div>
+            <div class="ft"><button class="sbtn" type="button" id="ck1b">Place order · ₹1,299</button></div>
+          </div></div><figcaption>Prepaid switch<small>Pick cash on delivery and a nudge appears</small></figcaption></figure>
+
+          <figure class="fig"><div class="phone"><div class="scr" id="ck2">
+            <div class="sb"><span>9:41</span><span>5G</span></div>
+            <div class="hd"><span id="ck2t">Checkout</span></div>
+            <div class="bd">
+              <div class="chips" id="ck2c"><button class="pill on" data-l="en" type="button">English</button><button class="pill" data-l="hi" type="button">हिन्दी</button><button class="pill" data-l="ta" type="button">தமிழ்</button><button class="pill" data-l="te" type="button">తెలుగు</button><button class="pill" data-l="mr" type="button">मराठी</button></div>
+              <div class="card"><div class="muted" id="ck2a">Delivery address</div><div class="b">Priya S · Pune 411001</div></div>
+              <div class="card"><div class="muted" id="ck2p">Payment</div><div class="b">UPI · priya@bank</div></div>
+              <div class="card row2"><span class="muted" id="ck2m">Total</span><span class="b" style="font-size:16px">₹1,259</span></div>
+              <div class="row2" style="margin-top:auto"><span class="muted">Need help?</span><span class="pill on">Voice help</span></div>
+            </div>
+            <div class="ft"><button class="sbtn" type="button" id="ck2b">Place order</button></div>
+          </div></div><figcaption>Vernacular checkout<small>Switch language, labels follow</small></figcaption></figure>
+
+          <figure class="fig"><div class="phone"><div class="scr" id="ck3">
+            <div class="sb"><span>9:41</span><span>5G</span></div>
+            <div class="hd"><span>Pay in parts</span></div>
+            <div class="bd">
+              <div class="card"><div class="muted">Order total</div><div class="b" style="font-size:20px">₹4,999</div></div>
+              <div class="chips" id="ck3c"><button class="pill" data-m="3" type="button">3 mo</button><button class="pill on" data-m="6" type="button">6 mo</button><button class="pill" data-m="9" type="button">9 mo</button><button class="pill" data-m="12" type="button">12 mo</button></div>
+              <div class="card" style="text-align:center"><div class="muted">You pay each month</div><div class="b" style="font-size:26px;font-family:var(--display)" id="ck3a">₹833</div><div class="muted" id="ck3x">6 payments by UPI autopay</div></div>
+              <div class="lg" aria-hidden="false"><span style="--c:var(--s-acc)">Paid today</span><span style="--c:var(--s-line)">Later</span></div>
+              <div class="pal" id="ck3p" style="grid-template-columns:repeat(12,1fr)"></div>
+              <div class="muted" style="font-size:10px;margin-top:auto">Illustrative split of the total. Fees and interest are not shown.</div>
+            </div>
+            <div class="ft"><button class="sbtn" type="button">Continue with EMI</button></div>
+          </div></div><figcaption>EMI<small>Choose months, see the monthly amount</small></figcaption></figure>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Market -->
+  <div class="tabpanel" id="t-market" role="tabpanel">
+    <div class="panel stack">
+      <h2>Market and the core metric</h2>
+      <p class="quote">I kept paying through GoKwik across several brands, most recently Nestasia. My details were saved and checkout was seamless. Then I saw Shopflo, partnered with brands I had already seen.</p>
+      <p><strong>Core metric: network size, meaning stored identity profiles.</strong> With my details pre-filled I stopped checking them and never reached for my wallet. A larger pool of saved shopper profiles means a higher chance that any visitor can check out in one tap. GoKwik and Shopflo lead because they monetise stored information and customer eagerness.</p>
+    </div>
+    <div class="panel stack">
+      <h2>Market size calculator</h2>
+      <p class="small">Defaults are the case study's assumptions. Move the sliders to test them.</p>
+      <div class="grid2">
+        <div class="stack">
+          <div class="ctl"><label for="gmv">India e-commerce GMV ($B)</label><output id="gmvO"></output><input id="gmv" type="range" min="50" max="300" step="5" value="150"></div>
+          <div class="ctl"><label for="take">Blended SaaS take-rate</label><output id="takeO"></output><input id="take" type="range" min="0.1" max="1" step="0.05" value="0.5"></div>
+          <div class="ctl"><label for="indep">Independent-brand share of market</label><output id="indepO"></output><input id="indep" type="range" min="5" max="40" step="1" value="20"></div>
+          <button class="btn" id="mreset" type="button">Reset to case study values</button>
+        </div>
+        <div class="bars" id="mbars" aria-live="polite"></div>
+      </div>
+      <p class="small" id="mnote"></p>
+      <p class="small">Obtainable figure comes from GetLatka tracking of GoKwik ARR (about $21.9M) plus estimates for Shopflo, Breeze/Juspay and gateway plugins such as Razorpay Magic Checkout. It stays fixed at $35M to $40M. Excluded from the addressable market: closed marketplaces such as Amazon, Flipkart and Myntra, which use in-house infrastructure.</p>
+    </div>
+  </div>
+
+  <!-- Competition -->
+  <div class="tabpanel" id="t-compete" role="tabpanel">
+    <div class="panel stack">
+      <h2>Competitive matrix</h2>
+      <div class="row" role="group" aria-label="Compare vendors">
+        <button class="btn" aria-pressed="true" data-v="both">Side by side</button>
+        <button class="btn" aria-pressed="false" data-v="gk">GoKwik</button>
+        <button class="btn" aria-pressed="false" data-v="sf">Shopflo</button>
+      </div>
+      <div class="grid2" id="vendors"></div>
+    </div>
+    <div class="panel stack">
+      <h2>Why a merchant picks one over the other</h2>
+      <div class="grid2">
+        <div><h3>GoKwik</h3><p class="small" style="margin-top:6px">AI-first on-site solutions and checkout retention, even after the shopper leaves the site. The journey feels as easy as on in-house stacks like Amazon and Flipkart.</p></div>
+        <div><h3>Shopflo</h3><p class="small" style="margin-top:6px">Closer to evolved aesthetics and keeping brand identity, over a plain one-step checkout.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pain points -->
+  <div class="tabpanel" id="t-pain" role="tabpanel">
+    <h2>Merchant pain points</h2>
+    <details open><summary>The return-to-origin cash drain</summary><div class="inner"><span class="stat">30–40% RTO</span><p>Cash on delivery stays dominant across Tier 2+ markets. Unvetted COD orders often run at 30-40% return-to-origin, which burns forward and reverse logistics, locks inventory and erodes margin.</p></div></details>
+    <details><summary>Mobile-first form attrition</summary><div class="inner"><span class="stat">70–75% abandonment</span><p>Over 70% of Indian digital traffic is on mobile. Typing long addresses and payment details on a small screen pushes average cart abandonment to 70-75%.</p></div></details>
+    <details><summary>Fragmented payment failures</summary><div class="inner"><p>A complex gateway screen with broken UPI intents, OTP redirection loops and failed netbanking transactions loses high-intent traffic.</p></div></details>
+  </div>
+
+  <!-- Business model -->
+  <div class="tabpanel" id="t-model" role="tabpanel">
+    <div class="panel stack">
+      <h2>GoKwik business model</h2>
+      <p>A B2B SaaS model paired with a transaction-based performance fee, so revenue moves with the merchant's growth.</p>
+      <div class="grid2">
+        <div class="stack"><h3>Revenue drivers</h3>
+          <ul class="small"><li><strong>Transaction take-rate</strong> on every successful order through the optimised checkout.</li><li><strong>RTO protection premiums.</strong> GoKwik absorbs the penalty if its AI wrongly clears a high-risk COD order.</li><li><strong>Premium add-ons:</strong> custom routing, SMS and WhatsApp integrations, vernacular optimisation.</li></ul></div>
+        <div class="stack"><h3>Cost factors</h3>
+          <ul class="small"><li><strong>Data, infrastructure and compute</strong> for ML inference in under 200 ms per session.</li><li><strong>OTP and communication overhead:</strong> SMS and WhatsApp Business API costs.</li><li><strong>Data partnerships:</strong> live address validation and security token layers.</li></ul></div>
+      </div>
+    </div>
+    <div class="panel stack">
+      <h2>Pricing: current vs proposed</h2>
+      <div class="row" role="group" aria-label="Pricing view">
+        <button class="btn" aria-pressed="true" data-p="now">Current</button>
+        <button class="btn" aria-pressed="false" data-p="new">Proposed</button>
+      </div>
+      <div id="pricing" class="stack" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- Roadmap -->
+  <div class="tabpanel" id="t-road" role="tabpanel">
+    <div class="panel stack">
+      <h2>Three initiatives</h2>
+      <div class="grid2">
+        <div class="stack"><span class="chip">Growth</span><h3>Hyper-localised vernacular checkout</h3><p class="small"><strong>What:</strong> a translation and layout engine that switches the checkout across Hindi, Tamil, Telugu and Marathi using location, browser preferences or input patterns. An AI voice bot can guide shoppers who need hand-holding.</p><p class="small"><strong>Why:</strong> English-only checkout drives drop-off in Tier 2 and 3 cities as D2C scales beyond the metros.</p></div>
+        <div class="stack"><span class="chip">Retention</span><h3>Predictive prepaid-switch discounting</h3><p class="small"><strong>What:</strong> when a shopper picks COD, AI scores risk. For borderline users it shows a one-tap offer such as "Save ₹40 instantly by switching to UPI".</p><p class="small"><strong>Why:</strong> it lowers RTO exposure by moving risky COD intent to prepaid before the order is placed.</p></div>
+        <div class="stack"><span class="chip">Monetisation</span><h3>EMI-based model</h3><p class="small"><strong>What:</strong> instalment payments for Tier 1 shoppers, upsold to brands in pricier packages, with UPI to remove failed-payment slips.</p><p class="small"><strong>Why:</strong> spreading the cost over months makes a purchase feel lighter.</p></div>
+      </div>
+    </div>
+    <div class="panel stack">
+      <h2>RICE prioritisation tool</h2>
+      <p class="small">RICE score = Reach × Impact × Confidence ÷ Effort. Change any input and the ranking updates. Defaults match the case study.</p>
+      <div class="tscroll"><table id="rice">
+        <thead><tr><th>Feature</th><th>Reach / quarter</th><th>Impact (0.25–3)</th><th>Confidence %</th><th>Effort (person-months)</th><th class="num">Score</th><th>Rank</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <div class="row"><button class="btn" id="rreset" type="button">Reset to case study values</button></div>
+      <p id="rwhy"></p>
+      <p class="small"><strong>Why build the prepaid-switch first?</strong> It answers the sharpest merchant pain point, the cost of COD orders. It lifts prepaid conversion quickly, needs minimal layout change and returns a lot for its engineering effort.</p>
+    </div>
+  </div>
+
+  <!-- Metrics -->
+  <div class="tabpanel" id="t-metrics" role="tabpanel">
+    <div class="panel stack">
+      <h2>Success metrics dashboard</h2>
+      <p>The metrics board and presentation are linked below.</p>
+      <div class="row"><a class="btn primary" style="text-decoration:none" href="https://whimsical.com/sheerin/UrVy61BakFU5srbsfUm1LL">Open the metrics board on Whimsical</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ZEPTO ZOMATO -->
+<section class="view" id="v-zepto-zomato" aria-label="Zepto and Zomato">
+  <a class="back" href="#home">← All work</a>
+  <span class="chip">Case study</span>
+  <h1 style="font-size:clamp(1.9rem,5vw,2.8rem);margin:10px 0 12px">Zomato and Zepto product case studies</h1>
+  <p class="small" style="max-width:70ch;margin-bottom:16px">Two case studies, each with an interactive prototype on real app screens. Use the bar at the bottom of the viewer to switch between Overview, Zomato, Zomato prototype, Zepto and Zepto prototype.</p>
+  <iframe class="embed" title="Zomato and Zepto case studies" src="zomato-zepto-case-studies.html" loading="lazy"></iframe>
+  <p class="small" style="margin-top:10px"><a href="zomato-zepto-case-studies.html">Open the case studies in their own page</a></p>
+</section>
+
+<!-- VIBE CODING -->
+<section class="view" id="v-vibe-coding" aria-label="Vibe-coding project">
+  <a class="back" href="#home">← All work</a>
+  <span class="chip">Built</span>
+  <h1 style="font-size:clamp(1.9rem,5vw,2.8rem);margin:10px 0 12px">Desktop cat pet</h1>
+  <p class="small" style="max-width:70ch;margin-bottom:16px">A small desktop pet I built by describing what I wanted and letting AI write the code. It sleeps, walks, plays and follows the cursor. Pick a cat in the demo below and try it.</p>
+  <div class="grid3">
+    <div class="panel"><div class="big">693</div><p class="small">lines across 6 Python files</p></div>
+    <div class="panel"><div class="big">4</div><p class="small">cats: Pepper, Berry, Tabby, Grey</p></div>
+    <div class="panel"><div class="big">PyQt6</div><p class="small">transparent, always-on-top window</p></div>
+  </div>
+  <iframe class="embed tall" title="Desktop cat pet project page" src="vibe-coding-cat-pet.html" loading="lazy" style="margin-top:16px"></iframe>
+  <p class="small" style="margin-top:10px"><a href="vibe-coding-cat-pet.html">Open the project page on its own</a></p>
+</section>
+
+<!-- EXAMDAY -->
+<section class="view" id="v-examday" aria-label="ExamDay">
+  <a class="back" href="#home">← All work</a>
+  <span class="chip">Work</span>
+  <h1 style="font-size:clamp(1.9rem,5vw,2.8rem);margin:10px 0 12px">What I did at ExamDay</h1>
+  <p class="small" style="max-width:70ch">Growth Product Manager at Dalvoy, from 5 October 2026. Figures are from my work hub and analytics up to 14 December 2026.</p>
+  <div class="grid4" style="margin-top:18px">
+    <div class="panel"><div class="big">35</div><p class="small">bugs raised and closed</p></div>
+    <div class="panel"><div class="big">12+</div><p class="small">product updates shipped</p></div>
+    <div class="panel"><div class="big">12</div><p class="small">A/B experiments on new signups</p></div>
+    <div class="panel"><div class="big">7</div><p class="small">analytics pages built</p></div>
+  </div>
+
+  <div class="panel stack" style="margin-top:18px">
+    <h2>Feature designs</h2>
+    <p class="small note">Concept mocks of the shipped features, drawn from the task specs. They are not app screenshots. Several are tappable.</p>
+    <div class="gwrap">
+      <div class="gnav"><button class="btn gprev" type="button" aria-label="Scroll designs left">←</button><button class="btn gnext" type="button" aria-label="Scroll designs right">→</button></div>
+      <div class="gallery" tabindex="0" aria-label="ExamDay feature designs, scroll sideways">
+<figure class="fig"><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>5G</span></div><div class="hd"><span>Full mock 04</span><span class="pill on" id="mt">2:00:00</span></div>
+<div class="bd"><div class="row2"><span class="muted">100 questions</span><span class="b">42 answered</span></div><div class="pal" id="pal"></div>
+<div class="lg"><span style="--c:var(--s-good)">Answered</span><span style="--c:var(--s-warn)">Flagged</span><span style="--c:var(--s-line)">Not seen</span></div></div>
+<div class="ft"><button class="sbtn" type="button">Submit test</button></div></div></div><figcaption>Full-length mocks<small>#588</small></figcaption></figure>
+<figure class="fig"><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>5G</span></div><div class="hd"><span>Q 12 of 100</span><div class="chips" id="lg"><button class="pill on" data-q="en" type="button">EN</button><button class="pill" data-q="hi" type="button">हिं</button></div></div>
+<div class="bd"><div class="card b" id="lq" style="font-size:13px;line-height:1.45">Which Article of the Indian Constitution abolishes untouchability?</div>
+<button class="opt" type="button"><span class="dot"></span><span class="lo" data-i="0">Article 14</span></button>
+<button class="opt on" type="button"><span class="dot"></span><span class="lo" data-i="1">Article 17</span></button>
+<button class="opt" type="button"><span class="dot"></span><span class="lo" data-i="2">Article 21</span></button>
+<button class="opt" type="button"><span class="dot"></span><span class="lo" data-i="3">Article 32</span></button></div>
+<div class="ft row2"><button class="sbtn ghost" type="button" style="width:44%">Flag</button><button class="sbtn" type="button" style="width:50%">Next</button></div></div></div><figcaption>On-demand question language<small>#1071</small></figcaption></figure>
+<figure class="fig"><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>5G</span></div><div class="hd"><span>Q 12 of 100</span></div>
+<div class="bd"><div class="card b" style="font-size:13px">Which Article of the Indian Constitution abolishes untouchability?</div></div>
+<div class="sheet"><div class="grab"></div><div class="b" style="font-size:14px">What is wrong?</div>
+<div class="chips" id="fl"><button class="pill on" type="button">Wrong answer</button><button class="pill" type="button">Unclear</button><button class="pill" type="button">Typo</button><button class="pill" type="button">Repeated</button><button class="pill" type="button">Missing options</button></div>
+<div class="card muted" style="min-height:48px">Add a note (optional)</div><button class="sbtn" type="button">Send flag</button></div></div></div><figcaption>Detailed question flagging<small>#916</small></figcaption></figure>
+<figure class="fig"><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>5G</span></div><div class="hd"><span>Mains answer</span><span class="save" id="sv">Draft saved</span></div>
+<div class="bd"><div class="card muted">Discuss the role of the Governor in state politics. (250 words)</div>
+<textarea class="draft" id="dr" aria-label="Answer draft">The Governor is the constitutional head of a state and acts on the advice of the council of ministers, but holds discretion in a few cases, such as inviting a party to form a government.</textarea>
+<div class="row2"><span class="muted" id="wc">31 / 250 words</span><span class="muted">Type to try</span></div></div>
+<div class="ft"><button class="sbtn" type="button">Submit for evaluation</button></div></div></div><figcaption>Autosave drafts<small>#756</small></figcaption></figure>
+<figure class="fig"><div class="phone"><div class="scr dark"><div class="video"><div style="position:absolute;top:30px;right:12px" class="pill on">Quality</div><div style="width:100%"><div class="b" style="color:#fff">Polity in 60 seconds</div><div class="vbar" style="margin-top:8px"><i></i></div></div></div>
+<div class="sheet" style="position:relative;border-radius:0"><div class="grab"></div><div class="b" style="font-size:14px">Video quality</div>
+<div id="vq" class="stack" style="gap:6px"><button class="opt" type="button"><span class="dot"></span>Auto</button><button class="opt" type="button"><span class="dot"></span>1080p</button><button class="opt on" type="button"><span class="dot"></span>720p</button><button class="opt" type="button"><span class="dot"></span>480p</button></div></div></div></div><figcaption>Video quality on shorts<small>#1324</small></figcaption></figure>
+<figure class="fig"><div class="phone"><div class="scr dark" id="rf"><div class="sb"><span>9:41</span><span>5G</span></div><div class="hd"><span>Refer &amp; Earn</span><button class="switch on" id="th" type="button" aria-label="Toggle dark theme"></button></div>
+<div class="bd"><div class="card" style="text-align:center;padding:18px"><div class="b" style="font-size:16px;font-family:var(--display)">Invite a friend</div><div class="muted">You both get a reward</div></div>
+<div class="code">FRIEND2026</div><button class="sbtn" type="button">Copy code</button>
+<div class="card row2"><span>1 Share</span><span>2 They join</span><span>3 Earn</span></div></div></div></div><figcaption>Refer &amp; Earn dark theme<small>#162 · tap the switch</small></figcaption></figure>
+<figure class="fig"><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>5G</span></div><div class="hd"><span>Your plan</span></div>
+<div class="bd"><div class="card row2"><div><div class="b">Annual plan</div><div class="muted">Sample price</div></div><span class="b">₹1,000</span></div>
+<div class="row2" style="gap:8px"><div class="card muted" style="flex:1" id="cin">Enter code</div><button class="pill on" type="button" id="cap">Apply</button></div>
+<div class="nudge" id="cok" hidden><span class="b">WELCOME20 applied</span><span class="muted">20% off, sample code</span></div>
+<div class="card row2"><span class="muted">To pay</span><span class="b" style="font-size:17px" id="cpay">₹1,000</span></div></div>
+<div class="ft"><button class="sbtn" type="button">Pay now</button></div></div></div><figcaption>Coupon code UI<small>#919 · tap Apply</small></figcaption></figure>
+<figure class="fig"><div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>5G</span></div><div class="hd"><span>Cancel plan</span></div>
+<div class="bd"><div class="card"><div class="b">You keep access until the end of this billing period.</div></div>
+<div class="muted">Why are you leaving?</div><div class="chips"><button class="pill on" type="button">Too expensive</button><button class="pill" type="button">Finished my exam</button><button class="pill" type="button">Other</button></div>
+<div class="card row2"><span class="muted">UPI autopay</span><span class="b">Mandate will be cancelled</span></div></div>
+<div class="ft stack" style="gap:8px"><button class="sbtn" type="button">Keep my plan</button><button class="sbtn ghost" type="button">Cancel autopay</button></div></div></div><figcaption>Cancel flow for UPI autopay<small>#977</small></figcaption></figure>
+      </div>
+    </div>
+  </div>
+  <div class="tabs" role="tablist" aria-label="ExamDay work">
+    <button class="etab" role="tab" aria-selected="true" data-e="e-ship">Features shipped</button>
+    <button class="etab" role="tab" aria-selected="false" data-e="e-tools">Analytics tools</button>
+    <button class="etab" role="tab" aria-selected="false" data-e="e-notif">Notifications</button>
+    <button class="etab" role="tab" aria-selected="false" data-e="e-ab">A/B tests</button>
+    <button class="etab" role="tab" aria-selected="false" data-e="e-call">User calling</button>
+    <button class="etab" role="tab" aria-selected="false" data-e="e-qa">Bugs and QA</button>
+  </div>
+  <div class="etp on" id="e-ship"><div class="panel stack"><h2>Features shipped</h2>
+    <ul class="small cols">
+      <li>Full-length mocks</li><li>On-demand question language switching</li><li>Autosave drafts</li><li>Detailed question flagging</li>
+      <li>Video quality option on shorts</li><li>Dark theme and colours for Refer &amp; Earn</li><li>Coupon code UI</li><li>Cancel flow updated for UPI autopay guidelines</li>
+      <li>My plan header fix</li><li>Thumbnail image removal</li>
+    </ul>
+    <p class="small"><strong>In the pipeline:</strong> bookmarking, explanations for each option, NCERT and more books, removal and updating of shorts.</p>
+  </div></div>
+  <div class="etp" id="e-tools"><div class="panel stack"><h2>Analytics and inbound tooling</h2>
+    <p class="small">Seven internal pages in an analytics workspace, plus the inbound and reply setup.</p>
+    <div class="grid2">
+      <div><h3>Pages</h3><ul class="small"><li><strong>Users:</strong> directory and profile, cohorts, call notes</li><li><strong>Exam Journeys:</strong> time weightage and practice by test, per exam</li><li><strong>Mains Evaluation:</strong> evaluation funnel, tap by tap</li><li><strong>Mains Tabs:</strong> tab opens</li><li><strong>Funnels:</strong> exam filter added</li><li><strong>User Inbound by exam:</strong> feed and ratings</li><li><strong>Responder:</strong> AI-drafted replies for Gmail, WhatsApp and Play Store reviews</li></ul></div>
+      <div><h3>Also built</h3><ul class="small"><li>Event timeline</li><li>Breakdown by exam opted</li><li>Inbound setup and automated reply setup</li><li>Mail attachments added to inbound</li><li>Play Console "Reply to reviews" access</li></ul></div>
+    </div>
+  </div></div>
+  <div class="etp" id="e-notif"><div class="panel stack"><h2>Notification audit</h2>
+    <p class="small">Analysis of 2 Nov to 1 Dec across all users, and 7 Nov to 6 Dec by subscribers and non-subscribers (128,565 users got a push).</p>
+    <div class="bars">
+      <div class="bar"><div class="lab"><span>Average click rate</span><strong class="tnum">0.62%</strong></div><div class="track"><div class="fill" style="width:12%"></div></div></div>
+      <div class="bar"><div class="lab"><span>Promotional pushes (32% of sends, 25% of clicks)</span><strong class="tnum">0.48%</strong></div><div class="track"><div class="fill" style="width:9.4%"></div></div></div>
+      <div class="bar b3"><div class="lab"><span>Recap and triggered pushes (3% of sends, 11% of clicks)</span><strong class="tnum">2.1–2.3%</strong></div><div class="track"><div class="fill" style="width:43%"></div></div></div>
+      <div class="bar b2"><div class="lab"><span>Pushes actually shown on the phone</span><strong class="tnum">56%</strong></div><div class="track"><div class="fill" style="width:56%"></div></div></div>
+    </div>
+    <p class="small">Bars are scaled to their own units: the first three are click rates on a 0 to 5% axis, the last is a percentage of pushes.</p>
+    <p class="small"><strong>Proposal, not yet tested:</strong> a new notification plan. Click rate is now 1.17% against 5.14% in April, users get about 56 pushes a month against about 14, and 78% of shown pushes go to people with no app use in the last 7 days.</p>
+  </div></div>
+  <div class="etp" id="e-ab"><div class="panel stack"><h2>A/B experiments</h2>
+    <p class="small">12 experiments on new signups, measured on money back per ₹1 spent, trial to subscription and app opens.</p>
+    <ul class="small"><li>Pricing and plans v3</li><li>Contextual locking</li><li>Winback annual offer (₹299)</li><li>Long onboarding</li><li>Daily practice sequencing: easy first, moderate second</li><li>Prelims: Current Affairs PYQ</li></ul>
+    <div class="row"><span class="chip ok">Winback push CTR 13.0%</span><span class="small">31 of 239 shown. Changes shipped in build 2.12.23, so older builds dilute differences.</span></div>
+  </div></div>
+  <div class="etp" id="e-call"><div class="panel stack"><h2>User calling cohorts</h2>
+    <p class="small">Three sheets built to hear from real users and shape the feature briefs: bookmarking, option-level explanations, NCERT books and a leaderboard.</p>
+    <div class="tscroll"><table><thead><tr><th>Cohort</th><th>Who</th><th class="num">People</th></tr></thead><tbody>
+      <tr><td>High-intent Prelims</td><td>8+ Prelims tests submitted, 30 Sep to 29 Oct</td><td class="num">923</td></tr>
+      <tr><td>Power users</td><td>25+ Prelims tests in a 30-day period</td><td class="num">384</td></tr>
+      <tr><td>Never subscribed</td><td>3+ days of Prelims use, 3 Sep to 2 Nov</td><td class="num">7,033</td></tr>
+    </tbody></table></div>
+  </div></div>
+  <div class="etp" id="e-qa"><div class="panel stack"><h2>Bugs and release QA</h2>
+    <p class="small">35 bugs closed and 8 still open at 14 Dec. I also ran release QA across the APK, web v2, paywall and notifications, including a 16 of 16 step pass on an APK build.</p>
+    <div class="bars" id="bugbars"></div>
+  </div></div>
+</section>
+
+<!-- RESUME -->
+<section class="view" id="v-resume" aria-label="Resume">
+  <a class="back" href="#home">← All work</a>
+  <span class="chip">Resume</span>
+  <h1 style="font-size:clamp(1.9rem,5vw,2.8rem);margin:10px 0 6px">Sheerin Bakhtiyar</h1>
+  <p class="small" style="margin-bottom:6px"><strong>Growth and product management · Product operations · User research and analytics</strong></p>
+  <p class="small">sheerin2720@gmail.com · <a href="https://linkedin.com/in/sheerin-bakhtiyar-123233193">linkedin.com/in/sheerin-bakhtiyar-123233193</a></p>
+  <div class="panel stack" style="margin-top:18px">
+    <h2>Summary</h2>
+    <p>Product and analytics professional with hands-on experience across growth product management, product operations, user research, data analysis and cross-functional execution. I use product analytics, experimentation and AI tools to monitor KPIs, find user behaviour insights, build internal analytics and funnel tools, and turn data into product improvements. I have shipped user-facing features, managed 40+ enterprise accounts and led telecom and voicebot integrations.</p>
+  </div>
+  <h2 style="margin:28px 0 12px">Experience</h2>
+  <div class="stack" id="jobs"></div>
+  <div class="grid2" style="margin-top:28px">
+    <div class="panel stack"><h2>Skills</h2>
+      <div><strong>Product and growth</strong><p class="small">Growth and product management, strategy and roadmapping, product operations, engagement and monetisation, A/B testing, feature releases and QA, funnel and journey mapping.</p></div>
+      <div><strong>Data and analytics</strong><p class="small">SQL and BigQuery, Power BI, Tableau, GA4, Mixpanel, dashboards, KPI and cohort analysis, event integration and staging validation.</p></div>
+      <div><strong>User research and ops</strong><p class="small">Qualitative and quantitative research, Dovetail, market and competitor research, account management, workflow automation.</p></div>
+      <div><strong>AI tools</strong><p class="small">Claude, Gemini, GPT, ElevenLabs, AI voicebot deployment and conversational journey design.</p></div>
+    </div>
+    <div class="panel stack"><h2>Education</h2>
+      <div><strong>Jamia Millia Islamia</strong><p class="small">Master of Computer Applications, 2021 to 2023. CGPA 8.43</p></div>
+      <div><strong>University of Delhi</strong><p class="small">B.Sc. in Physical Science and Computer Science, 2018 to 2021. CGPA 8.17</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="wrap">Sheerin Bakhtiyar · Product management portfolio</div></footer>
+
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+
+  /* ---------- routing on hash ---------- */
+  var views=["home","checkout","zepto-zomato","vibe-coding","examday","resume"];
+  function route(){
+    var h=(location.hash||"#home").slice(1);
+    if(views.indexOf(h)<0)h="home";
+    $$(".view").forEach(function(v){v.classList.toggle("on",v.id==="v-"+h)});
+    $$("[data-nav]").forEach(function(a){
+      if(a.dataset.nav===h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
+    });
+    window.scrollTo(0,0);
+  }
+  window.addEventListener("hashchange",route);
+  route();
+
+  /* ---------- home filters ---------- */
+  $$(".filters .btn").forEach(function(b){
+    b.addEventListener("click",function(){
+      $$(".filters .btn").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+      var f=b.dataset.f;
+      $$(".cards .card").forEach(function(c){c.classList.toggle("hidden",f!=="all"&&c.dataset.k!==f)});
+    });
+  });
+
+  /* ---------- tabs ---------- */
+  $$(".tab").forEach(function(t){
+    t.addEventListener("click",function(){
+      $$(".tab").forEach(function(x){x.setAttribute("aria-selected",x===t?"true":"false")});
+      $$(".tabpanel").forEach(function(p){p.classList.toggle("on",p.id===t.dataset.tab)});
+    });
+  });
+
+  /* ---------- market calculator ---------- */
+  var DEF={gmv:150,take:0.5,indep:20};
+  function fmt(n){return n>=1000?"$"+(n/1000).toFixed(2)+"B":"$"+n.toFixed(0)+"M"}
+  function market(){
+    var g=+$("#gmv").value,t=+$("#take").value,i=+$("#indep").value;
+    $("#gmvO").textContent="$"+g+"B";
+    $("#takeO").textContent=t.toFixed(2)+"%";
+    $("#indepO").textContent=i+"%";
+    var tam=g*1000*t/100;          /* $M */
+    var sam=tam*i/100;             /* $M */
+    var cap=37.5;                  /* midpoint of the $35M to $40M captured range */
+    var max=Math.max(tam,cap);
+    function bar(cls,label,v,sub){
+      return '<div class="bar '+cls+'"><div class="lab"><span>'+label+'</span><strong class="tnum">'+sub+'</strong></div><div class="track"><div class="fill" style="width:'+Math.max(2,v/max*100)+'%"></div></div></div>';
+    }
+    $("#mbars").innerHTML=
+      bar("","Total market (GMV × take-rate)",tam,fmt(tam))+
+      bar("b2","Addressable: independent brands",sam,fmt(sam))+
+      bar("b3","Captured today (range $35M–$40M, midpoint shown)",cap,"$35–40M");
+    var lo=35/sam*100,hi=40/sam*100;
+    $("#mnote").textContent="Calculated from the inputs: today's captured revenue is about "+Math.round(lo)+"% to "+Math.round(hi)+"% of the addressable market.";
+  }
+  ["gmv","take","indep"].forEach(function(id){$("#"+id).addEventListener("input",market)});
+  $("#mreset").addEventListener("click",function(){
+    $("#gmv").value=DEF.gmv;$("#take").value=DEF.take;$("#indep").value=DEF.indep;market();
+  });
+  market();
+
+  /* ---------- vendor compare ---------- */
+  var V={
+    gk:{n:"GoKwik",rows:[["Primary value proposition","Deep AI-driven checkout to sell to high-volume, multi-tier brands."],["Core moat","Massive proprietary shopper graph with multi-tier behavioural data across Tier 1, 2 and 3 India."]]},
+    sf:{n:"Shopflo",rows:[["Primary value proposition","Highly customisable, tailor-made solutions."],["Core moat","Seamless, plug-and-play SDK architecture that also suits budding businesses."]]}
+  };
+  function vendors(mode){
+    var keys=mode==="both"?["gk","sf"]:[mode];
+    $("#vendors").innerHTML=keys.map(function(k){
+      return '<div class="stack" style="border:1px solid var(--line);border-radius:12px;padding:18px"><h3>'+V[k].n+'</h3>'+
+        V[k].rows.map(function(r){return '<div><div class="small" style="text-transform:uppercase;letter-spacing:.05em;font-weight:700">'+r[0]+'</div><p>'+r[1]+'</p></div>'}).join("")+'</div>';
+    }).join("");
+  }
+  $$("[data-v]").forEach(function(b){
+    b.addEventListener("click",function(){
+      $$("[data-v]").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+      vendors(b.dataset.v);
+    });
+  });
+  vendors("both");
+
+  /* ---------- pricing ---------- */
+  var P={
+    now:'<div class="panel"><h3>Dynamic fee per successful order</h3><p class="small" style="margin-top:6px">Ties GoKwik\'s revenue to merchant success, but it exposes GoKwik during seasonal dips and does not cover the true data infrastructure cost of evaluating huge volumes of failed or high-risk traffic.</p></div>',
+    nw:'<div class="grid2">'+
+      '<div class="panel"><span class="chip ok">1</span><h3 style="margin-top:8px">Base infrastructure fee</h3><p class="small" style="margin-top:6px">A low monthly subscription, tiered by the merchant\'s monthly order baseline, to cover infrastructure, data pipelines and verification.</p></div>'+
+      '<div class="panel"><span class="chip ok">2</span><h3 style="margin-top:8px">Performance take-rate</h3><p class="small" style="margin-top:6px">A percentage fee on the incremental GMV lift the checkout generates.</p></div>'+
+      '<div class="panel"><span class="chip ok">3</span><h3 style="margin-top:8px">Risk-indexed COD fee</h3><p class="small" style="margin-top:6px">A variable tier for evaluating high-risk COD orders, which pushes brands to offer prepaid incentives to borderline buyers.</p></div></div>'
+  };
+  function pricing(m){$("#pricing").innerHTML=m==="now"?P.now:P.nw}
+  $$("[data-p]").forEach(function(b){
+    b.addEventListener("click",function(){
+      $$("[data-p]").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+      pricing(b.dataset.p);
+    });
+  });
+  pricing("now");
+
+  /* ---------- RICE ---------- */
+  var F=[
+    {id:"f2",n:"Prepaid-switch engine",r:8000000,i:2.0,c:90,e:3.0},
+    {id:"f1",n:"Vernacular checkout",r:5000000,i:1.5,c:80,e:2.5},
+    {id:"f3",n:"EMI system",r:2000000,i:1.5,c:70,e:4.0}
+  ];
+  var state=JSON.parse(JSON.stringify(F));
+  function score(f){return f.r*f.i*(f.c/100)/f.e}
+  function nf(n){return Math.round(n).toLocaleString("en-IN")}
+  function buildRice(){
+    var body=$("#rice tbody");
+    body.innerHTML=state.map(function(f){
+      return '<tr id="row-'+f.id+'"><td><strong>'+f.n+'</strong></td>'+
+      '<td><input type="number" id="'+f.id+'-r" min="0" step="100000" value="'+f.r+'" style="width:110px"></td>'+
+      '<td><input type="number" id="'+f.id+'-i" min="0.25" max="3" step="0.25" value="'+f.i+'" style="width:70px"></td>'+
+      '<td><input type="number" id="'+f.id+'-c" min="0" max="100" step="5" value="'+f.c+'" style="width:70px"></td>'+
+      '<td><input type="number" id="'+f.id+'-e" min="0.5" step="0.5" value="'+f.e+'" style="width:70px"></td>'+
+      '<td class="num tnum" id="'+f.id+'-s"></td><td id="'+f.id+'-k"></td></tr>';
+    }).join("");
+    state.forEach(function(f){
+      ["r","i","c","e"].forEach(function(k){
+        $("#"+f.id+"-"+k).addEventListener("input",function(ev){
+          var v=parseFloat(ev.target.value);
+          if(isNaN(v)||v<=0&&k!=="c")return;
+          f[k]=v;updateRice();
+        });
+      });
+    });
+    updateRice();
+  }
+  function updateRice(){
+    var order=state.slice().sort(function(a,b){return score(b)-score(a)});
+    state.forEach(function(f){
+      $("#"+f.id+"-s").textContent=nf(score(f));
+      var rank=order.indexOf(f)+1;
+      $("#"+f.id+"-k").textContent=rank+(rank===1?" · build first":rank===2?" · second":" · third");
+      $("#row-"+f.id).className=rank===1?"first":"";
+    });
+    var body=$("#rice tbody");
+    order.forEach(function(f){body.appendChild($("#row-"+f.id))});
+    $("#rwhy").innerHTML="<strong>Build first:</strong> "+order[0].n+" (score "+nf(score(order[0]))+").";
+  }
+  $("#rreset").addEventListener("click",function(){state=JSON.parse(JSON.stringify(F));buildRice()});
+  buildRice();
+
+
+  /* ---------- gallery arrows ---------- */
+  $$(".gwrap").forEach(function(w){
+    var g=$(".gallery",w);
+    $(".gprev",w).addEventListener("click",function(){g.scrollBy({left:-290,behavior:"smooth"})});
+    $(".gnext",w).addEventListener("click",function(){g.scrollBy({left:290,behavior:"smooth"})});
+  });
+  function sel(group,btn){$$(group).forEach(function(x){x.classList.toggle("on",x===btn)})}
+
+  /* ---------- ck1 prepaid switch ---------- */
+  function ck1(m){
+    $$("#ck1 .opt").forEach(function(o){o.classList.toggle("on",o.dataset.pay===m)});
+    $("#ck1n").hidden=m!=="cod";
+    $("#ck1b").textContent=m==="cod"?"Place order · ₹1,299":"Pay ₹1,259";
+    if(m==="upi")$("#ck1b").textContent="Pay ₹1,259 with UPI";
+  }
+  $$("#ck1 .opt").forEach(function(o){o.addEventListener("click",function(){ck1(o.dataset.pay)})});
+  $("#ck1s").addEventListener("click",function(){ck1("upi")});
+
+  /* ---------- ck2 vernacular ---------- */
+  var L={en:["Checkout","Delivery address","Payment","Total","Place order"],
+    hi:["चेकआउट","डिलीवरी पता","भुगतान","कुल","ऑर्डर करें"],
+    ta:["செக்அவுட்","விநியோக முகவரி","கட்டணம்","மொத்தம்","ஆர்டர் செய்யவும்"],
+    te:["చెక్అవుట్","డెలివరీ చిరునామా","చెల్లింపు","మొత్తం","ఆర్డర్ చేయండి"],
+    mr:["चेकआउट","डिलिव्हरी पत्ता","पेमेंट","एकूण","ऑर्डर करा"]};
+  $$("#ck2c .pill").forEach(function(b){b.addEventListener("click",function(){
+    sel("#ck2c .pill",b);var t=L[b.dataset.l];
+    $("#ck2t").textContent=t[0];$("#ck2a").textContent=t[1];$("#ck2p").textContent=t[2];$("#ck2m").textContent=t[3];$("#ck2b").textContent=t[4];
+  })});
+
+  /* ---------- ck3 EMI ---------- */
+  function ck3(n){
+    var m=Math.round(4999/n);
+    $("#ck3a").textContent="₹"+m.toLocaleString("en-IN");
+    $("#ck3x").textContent=n+" payments by UPI autopay";
+    $("#ck3p").innerHTML=Array.apply(null,Array(12)).map(function(_,i){
+      return '<i'+(i===0?' class="a" style="background:var(--s-acc)"':(i<n?' style="background:color-mix(in srgb,var(--s-acc) 45%,var(--s-line))"':''))+'></i>';
+    }).join("");
+  }
+  $$("#ck3c .pill").forEach(function(b){b.addEventListener("click",function(){sel("#ck3c .pill",b);ck3(+b.dataset.m)})});
+  ck3(6);
+
+  /* ---------- examday designs ---------- */
+  var pal=$("#pal");
+  if(pal){
+    var A=[0,1,2,3,5,6,8,9,10,12,13,14,15,17,20,21,22,23,25,26,27,30,31,33,34,35,36,38,40,41,42,44,45,46,48,50,51,52,54,55,57,60,61,63,64,66,67,69,71,72];
+    var F=[4,18,29,47,58,70,80];
+    pal.innerHTML=Array.apply(null,Array(100)).map(function(_,i){return '<i class="'+(F.indexOf(i)>-1?'f':A.indexOf(i)>-1?'a':'')+'"></i>'}).join("");
+  }
+  var Q={en:["Which Article of the Indian Constitution abolishes untouchability?","Article 14","Article 17","Article 21","Article 32"],
+    hi:["भारतीय संविधान का कौन-सा अनुच्छेद अस्पृश्यता का उन्मूलन करता है?","अनुच्छेद 14","अनुच्छेद 17","अनुच्छेद 21","अनुच्छेद 32"]};
+  $$("#lg .pill").forEach(function(b){b.addEventListener("click",function(){
+    sel("#lg .pill",b);var q=Q[b.dataset.q];$("#lq").textContent=q[0];
+    $$(".lo").forEach(function(e){e.textContent=q[+e.dataset.i+1]});
+  })});
+  $$("#fl .pill").forEach(function(b){b.addEventListener("click",function(){sel("#fl .pill",b)})});
+  $$("#vq .opt").forEach(function(b){b.addEventListener("click",function(){sel("#vq .opt",b)})});
+  var dr=$("#dr"),tmr;
+  function wc(){var n=dr.value.trim()?dr.value.trim().split(/\s+/).length:0;$("#wc").textContent=n+" / 250 words"}
+  wc();
+  dr.addEventListener("input",function(){
+    wc();var sv=$("#sv");sv.textContent="Saving…";clearTimeout(tmr);
+    tmr=setTimeout(function(){sv.textContent="Draft saved"},700);
+  });
+  $("#th").addEventListener("click",function(){
+    var on=this.classList.toggle("on");$("#rf").classList.toggle("dark",on);
+  });
+  var applied=false;
+  $("#cap").addEventListener("click",function(){
+    applied=!applied;
+    $("#cin").textContent=applied?"WELCOME20":"Enter code";
+    $("#cok").hidden=!applied;this.textContent=applied?"Remove":"Apply";
+    $("#cpay").textContent=applied?"₹800":"₹1,000";
+  });
+
+  /* ---------- examday tabs + bug bars ---------- */
+  $$(".etab").forEach(function(t){
+    t.addEventListener("click",function(){
+      $$(".etab").forEach(function(x){x.setAttribute("aria-selected",x===t?"true":"false")});
+      $$(".etp").forEach(function(p){p.classList.toggle("on",p.id===t.dataset.e)});
+    });
+  });
+  var BUGS=[["Practice and tests",7],["Mains evaluation",4],["AI chat and assistant",5],["Payments, plans and paywall",5],["Live classes and audio",5],["App stability, account and other",9]];
+  $("#bugbars").innerHTML=BUGS.map(function(b,i){
+    return '<div class="bar'+(i%2?' b2':'')+'"><div class="lab"><span>'+b[0]+'</span><strong class="tnum">'+b[1]+'</strong></div><div class="track"><div class="fill" style="width:'+(b[1]/9*100)+'%"></div></div></div>';
+  }).join("");
+
+  /* ---------- resume jobs ---------- */
+  var JOBS=[
+    {co:"Dalvoy",role:"Growth Product Manager",when:"5 Oct 2026 – Present",pts:[
+      ["Feature shipping","Shipped 12+ product updates across practice, monetisation and engagement, including full-length mocks, on-demand question language switching, autosave drafts, detailed question flagging, video quality controls on shorts, dark theme for Refer & Earn, coupon code UI and UPI autopay-compliant cancellation flows."],
+      ["A/B experimentation and monetisation","Designed and evaluated 12+ A/B experiments across signups, onboarding, pricing and plans (v3), contextual locking, daily practice sequencing and annual winback offers, reaching 13.0% CTR on winback push campaigns."],
+      ["Product analytics and internal tooling","Built and deployed 7 internal analytics and operations pages: Users directory, Exam Journeys, Mains Evaluation funnels, Mains Tabs, exam-filtered Funnels, User Inbound feeds and an AI-assisted Responder for Gmail, WhatsApp and Play Store reviews."],
+      ["Notification and cohort optimisation","Audited push performance across 128,565+ users, finding a 56% shown rate and strong triggered and recap flows (2.1–2.3% CTR against 0.48% for promos), to restructure send frequency, targeting and time-slot copy."],
+      ["User research and segmentation","Built calling cohorts of 923 high-intent Prelims users, 384 power users and 7,033 non-subscribed active users to gather feedback for upcoming feature briefs."],
+      ["QA and bug resolution","Led release QA across APK, web v2, paywall and notifications, and drove closure of 35+ bugs across practice tests, mains evaluation, AI chat, iOS and web payments and live classes."]]},
+    {co:"SquadStack",role:"Product Operations Manager",when:"May 2025 – 4 Oct 2026",pts:[
+      ["Voicebot and AI deployment","Created and deployed multiple AI voicebots across client use cases, designing conversational journeys to automate outreach and qualification."],
+      ["Telecom and NBFC integration","Solely managed the end-to-end migration to 140/160-series telecom numbers for NBFC clients and delivered features that enabled compliant integrations."],
+      ["Enterprise account management","Managed 40+ client accounts, including Zepto, Swiggy, Shadowfax, Eureka Forbes and PhonePe, mapping client workflows to maximise automation and retention."],
+      ["Operations and enablement","Improved cross-departmental workflows, built training and onboarding material for new team members and guided teams on campaign delivery and issue resolution."]]},
+    {co:"Hunch",role:"Product Research Analyst",when:"2023 – 2025",pts:[
+      ["Monetisation analytics","Built and monitored Tableau, Power BI, BigQuery, GA4 and Mixpanel dashboards for the monetisation pod, with continuous query refreshes and staging event tests from PRDs."],
+      ["Data-driven product work","Analysed behaviour, KPIs and feedback to launch features such as Goss and Dark Mode and to improve user-generated content on a social app."],
+      ["Competitive research","Ran market and competitor analyses for roadmaps, trained researchers and automated bulk user research analysis with ElevenLabs."]]},
+    {co:"Somish Blockchain Labs – PlotX",role:"Operations Intern",when:"2022 – 2023",pts:[
+      ["UX team leadership","Founded and led the UX team, driving product analysis and user research during the move from PlotX to Hunch."],
+      ["Growth and KPI tracking","Maintained Tableau KPI dashboards and designed crypto-market and DeFi contests and games to lift acquisition and engagement."]]}
+  ];
+  $("#jobs").innerHTML=JOBS.map(function(j){
+    return '<article class="job"><header><h3>'+j.co+' · '+j.role+'</h3><span>'+j.when+'</span></header><ul>'+
+      j.pts.map(function(p){return '<li><strong>'+p[0]+':</strong> '+p[1]+'</li>'}).join("")+'</ul></article>';
+  }).join("");
+})();
+</script>
+</body>
+</html>
